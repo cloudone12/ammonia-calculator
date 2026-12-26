@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174d6a">
+<title>氨氮浓度计算器</title>
+<style>
+:root{--ink:#15334b;--muted:#5c7180;--teal:#147d8a;--line:#dce6eb;--bg:#f1f6f8;--paper:#fff;--blue:#1a567a;--warn:#935d17}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;font-size:16px;line-height:1.6}
+header{background:#174d6a;color:white;padding:28px 24px 56px} .wrap{max-width:1050px;margin:auto} h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.25;letter-spacing:-.02em} header p{margin:7px 0 0;color:#d5e7ed;font-size:15px}
+main{max-width:1050px;margin:-31px auto 40px;padding:0 20px;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:25px;box-shadow:0 4px 20px #20384b09} h2{font-size:20px;margin:0 0 20px;line-height:1.4} label{display:block;font-weight:650;margin:0 0 6px;font-size:15px}
+.fields{display:grid;grid-template-columns:1.5fr 1fr;gap:12px} input,textarea,select{display:block;width:100%;padding:12px 13px;border:1px solid #cbdbe1;border-radius:9px;background:#fbfdfe;color:var(--ink);font:inherit;outline:none;min-width:0} input:focus,textarea:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #147d8a20} .hint{font-size:13px;color:var(--muted);margin:7px 0 0}
+.result{margin-top:20px;background:#eaf5f5;border:1px solid #cbe6e4;border-radius:12px;padding:18px 20px;min-height:148px}.result-label{font-size:14px;font-weight:650;color:#35666e}.number{font-size:clamp(35px,6vw,51px);font-weight:750;letter-spacing:-.045em;line-height:1.35;color:#0a6d78;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.unit{font-size:18px;font-weight:500;letter-spacing:0}.notice{margin:3px 0 0;font-size:14px;color:#3c626b}.notice.warn{color:var(--warn);font-weight:600}.actions{display:flex;gap:10px;margin-top:15px} button{border:1px solid #afc4cd;color:#27546a;border-radius:8px;background:white;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer} button.primary{background:#176e81;color:white;border-color:#176e81}button:hover{filter:brightness(.95)}button:disabled{cursor:not-allowed;opacity:.48}
+.formula{background:#f2f7fa;padding:13px 15px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.formula strong{font-size:18px}.formula span{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}.chart{width:100%;display:block;margin:12px 0 4px;height:auto;aspect-ratio:1.65}.legend{display:flex;gap:18px;justify-content:center;font-size:13px;color:var(--muted)} .legend span{display:flex;gap:7px;align-items:center}.dot{width:9px;height:9px;background:#147d8a;border-radius:50%}.line{width:20px;height:2px;background:#376a9a}.range{font-size:14px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line);color:var(--muted)}
+.batch{grid-column:1/-1}.batch h2{margin-bottom:7px}.batch p{margin:0 0 15px;color:var(--muted);font-size:14px}.batch-layout{display:grid;grid-template-columns:1fr 1fr;gap:24px}textarea{resize:vertical;min-height:126px}.table-wrap{max-height:310px;overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{position:sticky;top:0;background:#f0f6f8;color:#466170}td:last-child,th:last-child{text-align:center}tbody tr:last-child td{border-bottom:0}.out{color:#a15b13}.empty{text-align:center;color:var(--muted);padding:36px 12px}.foot{grid-column:1/-1;text-align:center;font-size:13px;color:var(--muted);margin:0}
+@media(max-width:760px){main{grid-template-columns:1fr;padding:0 14px;gap:14px}.card{padding:20px}.batch-layout{grid-template-columns:1fr;gap:15px}header{padding:24px 20px 48px}.fields{grid-template-columns:1.35fr 1fr}.batch{grid-column:auto}}
+.calibration{grid-column:1/-1;padding:20px 25px}.calibration h2{margin:0 0 10px}.cal-top{display:flex;align-items:end;gap:10px}.cal-top>div{flex:1;min-width:0}.cal-top button{white-space:nowrap}.editor{margin-top:17px;padding-top:17px;border-top:1px solid var(--line)}.editor[hidden],.mode-panel[hidden]{display:none!important}.editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.mode-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.mode-tabs button[aria-pressed="true"]{background:#e4f3f2;border-color:#17828b;color:#126e76}.editor .msg{font-size:14px;min-height:20px;color:var(--muted);margin:10px 0 0}.editor .msg.error{color:#a44817}.cal-info{color:var(--muted);font-size:13px;margin:8px 0 0}.curve-name{font-size:14px;color:var(--muted);margin:-13px 0 15px}.mode-panel textarea{min-height:100px}.mode-panel label{margin-top:10px}.mode-panel .editor-grid label{margin-top:0}.formula strong{overflow-wrap:anywhere}.cal-top #deleteCurve{color:#a44817}.editor .actions{flex-wrap:wrap}
+@media(max-width:760px){.calibration{grid-column:auto;padding:18px}.cal-top{flex-wrap:wrap;align-items:center}.cal-top>div{flex:1 1 100%}.cal-top button{flex:1}.editor-grid{grid-template-columns:1fr 1fr}.cal-top select{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>氨氮浓度计算器</h1><p>根据实验标准曲线，由吸光度实时反算氨氮浓度</p></div></header>
+<main>
+<section class="card calibration">
+<h2>选择标线</h2>
+<div class="cal-top"><div><label for="curveSelect">当前标线</label><select id="curveSelect"></select></div><button id="addCurve" class="primary">新增标线</button><button id="deleteCurve" hidden>删除</button></div>
+<p class="cal-info" id="calInfo">默认标线已内置。可保存多条自定义标线并随时切换。</p>
+<div class="editor" id="curveEditor" hidden>
+<label for="curveName">标线名称</label><input id="curveName" placeholder="例如：氨氮 2026-12-26">
+<div class="mode-tabs"><button type="button" id="equationMode" aria-pressed="true">输入回归方程</button><button type="button" id="pointsMode" aria-pressed="false">由标准点拟合</button></div>
+<div id="equationPanel" class="mode-panel">
+<p class="hint">请输入吸光度与浓度的线性关系 A = kC + b。</p>
+<div class="editor-grid"><div><label for="slope">斜率 k</label><input id="slope" type="number" step="any" inputmode="decimal" placeholder="0.11655"></div><div><label for="intercept">截距 b</label><input id="intercept" type="number" step="any" inputmode="decimal" placeholder="0.14630"></div><div><label for="minC">标线最低浓度（mg/L）</label><input id="minC" type="number" min="0" step="any" inputmode="decimal" placeholder="可选，例如 2"></div><div><label for="maxC">标线最高浓度（mg/L）</label><input id="maxC" type="number" min="0" step="any" inputmode="decimal" placeholder="可选，例如 10"></div><div><label for="rSquared">R²（可选）</label><input id="rSquared" type="number" min="0" max="1" step="any" inputmode="decimal" placeholder="0.99290"></div></div></div>
+<div id="pointsPanel" class="mode-panel" hidden><label for="pointsInput">标准点（每行：浓度、吸光度）</label><textarea id="pointsInput" placeholder="2, 0.346&#10;4, 0.628&#10;6, 0.884&#10;8, 1.089&#10;10, 1.281"></textarea><p class="hint">可直接从 Excel 粘贴两列数据，至少输入两个不同浓度的标准点。</p><button id="fitPreview" type="button">预览拟合结果</button></div>
+<p id="curveMessage" class="msg" role="status"></p><div class="actions"><button id="saveCurve" class="primary">保存并使用此标线</button><button id="cancelCurve">取消</button></div>
+</div>
+</section>
+<section class="card"><h2>单个样品计算</h2>
+<div class="fields"><div><label for="absorbance">吸光度 A</label><input type="number" id="absorbance" inputmode="decimal" step="any" placeholder="例如 0.472" min="0"></div><div><label for="dilution">稀释倍数</label><input type="number" id="dilution" value="1" min="1" step="any" inputmode="decimal"></div></div>
+<p class="hint">未稀释时填 1。输入测定液吸光度即可自动计算。</p>
+<div class="result" aria-live="polite"><div class="result-label">原样氨氮浓度</div><div class="number" id="result">— <span class="unit">mg/L</span></div><p class="notice" id="notice">请输入吸光度</p></div>
+<div class="actions"><button class="primary" id="copy" disabled>复制浓度</button><button id="reset">清空</button></div>
+</section>
+<section class="card"><h2>当前标准曲线</h2><p class="curve-name" id="displayCurveName"></p><div class="formula"><strong id="formula"></strong><span id="r2Display"></span></div>
+<canvas class="chart" id="chart" aria-label="标准曲线：浓度横坐标，吸光度纵坐标。五个标准点与线性拟合。"></canvas><div class="legend"><span><i class="dot"></i>标准点</span><span><i class="line"></i>线性拟合</span></div><div class="range"><div id="rangeDisplay"></div><div id="inverseFormula"></div></div></section>
+<section class="card batch"><h2>批量计算</h2><p>一次粘贴多个吸光度，用逗号、空格或换行分隔。统一使用上方的稀释倍数。</p><div class="batch-layout"><div><label for="batch">吸光度列表</label><textarea id="batch" placeholder="0.472, 0.475, 0.465&#10;0.480, 0.524, 0.503"></textarea><div class="actions"><button id="copyBatch" class="primary" disabled>复制表格</button><button id="clearBatch">清空</button></div></div><div><label>计算结果（mg/L）</label><div class="table-wrap"><table><thead><tr><th>样品</th><th>吸光度</th><th>浓度</th><th>范围</th></tr></thead><tbody id="rows"><tr><td colspan="4" class="empty">等待输入</td></tr></tbody></table></div></div></div></section>
+<p class="foot">自定义标线保存在当前浏览器中 · 超出标线范围的结果仅为外推估算</p>
+</main>
+<script>
+const DEFAULT={id:'default',name:'原始氨氮标线（2–10 mg/L）',slope:0.11655,intercept:0.14630,r2:0.9929005710827328,min:2,max:10,points:[[2,.346],[4,.628],[6,.884],[8,1.089],[10,1.281]]};
+const KEY='ammonia_calibration_v2';
+const el=id=>document.getElementById(id), a=el('absorbance'),d=el('dilution'),result=el('result'),notice=el('notice'),batch=el('batch'),rows=el('rows'),select=el('curveSelect');
+let curves=[DEFAULT],active=DEFAULT,mode='equation',current=null,batchOutput=[],storageOK=true;
+function isCurve(c){return c&&typeof c.id==='string'&&c.id!=='default'&&typeof c.name==='string'&&Number.isFinite(c.slope)&&c.slope>0&&Number.isFinite(c.intercept)&&(c.min==null&&c.max==null||Number.isFinite(c.min)&&Number.isFinite(c.max)&&c.min>=0&&c.max>c.min)}
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.curves)){curves=[DEFAULT,...saved.curves.filter(isCurve)];active=curves.find(c=>c.id===saved.activeId)||DEFAULT}}catch{storageOK=false}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({curves:curves.filter(c=>c.id!=='default'),activeId:active.id}));storageOK=true}catch{storageOK=false}el('calInfo').textContent=storageOK?'默认标线已内置。自定义标线保存在当前浏览器。':'当前浏览器不支持持久保存，关闭页面后自定义标线可能丢失。'}
+function nstr(n){return Number(n.toPrecision(10)).toString()}
+function equation(c){return 'A = '+nstr(c.slope)+'C '+(c.intercept<0?'− ':'+ ')+nstr(Math.abs(c.intercept))}
+function rangeText(c){return c.min==null?'未设置标线浓度范围':nstr(c.min)+'–'+nstr(c.max)+' mg/L'}
+function refreshCurves(){select.replaceChildren();for(const c of curves){const opt=document.createElement('option');opt.value=c.id;opt.textContent=c.name;select.appendChild(opt)}select.value=active.id;el('deleteCurve').hidden=active.id==='default';el('displayCurveName').textContent=active.name;el('formula').textContent=equation(active);el('r2Display').textContent=Number.isFinite(active.r2)?'R² = '+active.r2.toFixed(5):'R² 未提供';el('rangeDisplay').textContent='标线范围：'+rangeText(active);el('inverseFormula').textContent='计算式：C = (A '+(active.intercept<0?'+ ':'− ')+nstr(Math.abs(active.intercept))+') ÷ '+nstr(active.slope)+' × 稀释倍数';persist();update()}
+select.addEventListener('change',()=>{active=curves.find(c=>c.id===select.value)||DEFAULT;refreshCurves()});
+el('deleteCurve').addEventListener('click',()=>{if(active.id==='default')return;if(confirm('删除标线“'+active.name+'”？')){curves=curves.filter(c=>c.id!==active.id);active=DEFAULT;refreshCurves()}});
+function setMode(m){mode=m;el('equationPanel').hidden=m!=='equation';el('pointsPanel').hidden=m!=='points';el('equationMode').setAttribute('aria-pressed',String(m==='equation'));el('pointsMode').setAttribute('aria-pressed',String(m==='points'));message('')}
+function message(s,error=false){el('curveMessage').textContent=s;el('curveMessage').className='msg'+(error?' error':'')}
+el('addCurve').addEventListener('click',()=>{el('curveEditor').hidden=false;['curveName','slope','intercept','minC','maxC','rSquared','pointsInput'].forEach(id=>el(id).value='');setMode('equation');el('curveName').focus()});
+el('cancelCurve').addEventListener('click',()=>{el('curveEditor').hidden=true;message('')});el('equationMode').addEventListener('click',()=>setMode('equation'));el('pointsMode').addEventListener('click',()=>setMode('points'));
+function parsePoints(raw){const lines=raw.trim().split(/\r?\n/).map(s=>s.trim()).filter(Boolean);const p=[];for(const line of lines){const vals=line.split(/[\t ,，;；]+/).filter(Boolean);if(vals.length!==2||vals.some(v=>!Number.isFinite(Number(v)))){if(p.length===0&&/浓度|吸光度|concentration|absorbance/i.test(line))continue;throw Error('每行需要两个有效数字：浓度、吸光度。')}const [x,y]=vals.map(Number);if(x<0)throw Error('浓度不能为负。');p.push([x,y])}if(p.length<2)throw Error('至少需要两个标准点。');return p}
+function fit(points){const n=points.length,mx=points.reduce((t,p)=>t+p[0],0)/n,my=points.reduce((t,p)=>t+p[1],0)/n,sxx=points.reduce((t,p)=>t+(p[0]-mx)**2,0),sxy=points.reduce((t,p)=>t+(p[0]-mx)*(p[1]-my),0),syy=points.reduce((t,p)=>t+(p[1]-my)**2,0);if(!(sxx>0))throw Error('至少需要两个不同的浓度。');const slope=sxy/sxx,intercept=my-slope*mx;if(!Number.isFinite(slope)||slope<=0||!Number.isFinite(intercept))throw Error('拟合斜率必须为正， 请核对数据。');const r2=syy>0?Math.max(0,Math.min(1,1-points.reduce((t,p)=>t+(p[1]-(slope*p[0]+intercept))**2,0)/syy)):null;return{slope,intercept,r2,min:Math.min(...points.map(p=>p[0])),max:Math.max(...points.map(p=>p[0])),points}}
+function optional(id){let v=el(id).value.trim();if(v==='')return null;const n=Number(v);if(!Number.isFinite(n))throw Error('请输入有效数字。');return n}
+function equationInput(){let slope=optional('slope'),intercept=optional('intercept'),min=optional('minC'),max=optional('maxC'),r2=optional('rSquared');if(slope===null||slope<=0||intercept===null)throw Error('斜率必须大于 0，且需要填写截距。');if((min===null)!==(max===null)||min!==null&&(min<0||max<=min))throw Error('浓度范围请同时填写，且最高浓度应大于最低浓度。');if(r2!==null&&(r2<0||r2>1))throw Error('R² 须处于 0–1 之间。');return{slope,intercept,min,max,r2,points:[]}}
+el('fitPreview').addEventListener('click',()=>{try{let c=fit(parsePoints(el('pointsInput').value));message(equation(c)+'；R² = '+c.r2.toFixed(5)+'；范围 '+rangeText(c))}catch(e){message(e.message,true)}});
+el('saveCurve').addEventListener('click',()=>{try{const name=el('curveName').value.trim();if(!name)throw Error('请填写标线名称。');if(curves.some(c=>c.name===name))throw Error('此名称已存在，请换一个名称。');let data=mode==='points'?fit(parsePoints(el('pointsInput').value)):equationInput();active={...data,name,id:'curve-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)};curves.push(active);el('curveEditor').hidden=true;refreshCurves()}catch(e){message(e.message,true)}});
+function calculate(A,D,c=active){const measured=(A-c.intercept)/c.slope;return{measured,concentration:measured*D,outside:c.min!=null&&(measured<c.min-1e-9||measured>c.max+1e-9),unknown:c.min==null}}
+function getD(){const v=Number(d.value);return d.value.trim()!==''&&Number.isFinite(v)&&v>=1?v:NaN}
+function fmt(n){return Number.isFinite(n)?n.toFixed(4):'—'}
+function update(){let A=Number(a.value),D=getD();current=null;notice.className='notice';el('copy').disabled=true;
+if(a.value.trim()===''){result.innerHTML='— <span class="unit">mg/L</span>';notice.textContent='请输入吸光度'}
+else if(!Number.isFinite(A)||A<0||!Number.isFinite(D)){result.innerHTML='— <span class="unit">mg/L</span>';notice.textContent='请输入有效的非负吸光度及不小于 1 的稀释倍数';notice.classList.add('warn')}
+else{const c=calculate(A,D);current=c.concentration;result.innerHTML=fmt(current)+' <span class="unit">mg/L</span>';el('copy').disabled=!Number.isFinite(current);
+if(c.measured<0){notice.classList.add('warn');notice.textContent='反算值为负，请核查空白和吸光度。'}else if(c.outside){notice.classList.add('warn');notice.textContent='测定液浓度超出 '+rangeText(active)+'，结果为外推估算。'}else if(c.unknown){notice.textContent='未设置标线范围，无法判断是否超范围。'}else notice.textContent=D===1?'位于标线范围内':'测定液浓度 '+fmt(c.measured)+' mg/L，已乘稀释倍数。'}
+updateBatch();drawChart()}
+function updateBatch(){const D=getD(),raw=batch.value.trim();batchOutput=[];rows.replaceChildren();el('copyBatch').disabled=true;
+if(!raw||!Number.isFinite(D)){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.className='empty';td.textContent=raw?'请先填写有效稀释倍数':'等待输入';tr.appendChild(td);rows.appendChild(tr);return}
+raw.split(/[\s,，;；]+/).filter(Boolean).forEach((v,i)=>{const A=Number(v),valid=Number.isFinite(A)&&A>=0,c=valid?calculate(A,D):null;
+const vals=[i+1,v,c?fmt(c.concentration):'—',c?(c.measured<0?'负值':c.outside?'超范围':c.unknown?'未设置':'范围内'):'无效'];
+const tr=document.createElement('tr');vals.forEach((x,j)=>{const td=document.createElement('td');td.textContent=x;if(j===3&&(!c||c.outside||c.measured<0))td.className='out';tr.appendChild(td)});rows.appendChild(tr);batchOutput.push(vals.join('\t'))});el('copyBatch').disabled=!batchOutput.length}
+async function copyText(txt,button){try{await navigator.clipboard.writeText(txt)}catch{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}const old=button.textContent;button.textContent='已复制';setTimeout(()=>button.textContent=old,1200)}
+el('copy').addEventListener('click',()=>{if(current!==null)copyText(fmt(current),el('copy'))});el('copyBatch').addEventListener('click',()=>copyText(['样品\t吸光度\t浓度(mg/L)\t范围',...batchOutput].join('\n'),el('copyBatch')));
+el('reset').addEventListener('click',()=>{a.value='';d.value='1';update();a.focus()});el('clearBatch').addEventListener('click',()=>{batch.value='';updateBatch();batch.focus()});[a,d].forEach(x=>x.addEventListener('input',update));batch.addEventListener('input',updateBatch);
+function drawChart(){const cv=el('chart'),rect=cv.getBoundingClientRect(),scale=window.devicePixelRatio||1,w=rect.width,h=rect.height;if(!w||!h)return;cv.width=Math.round(w*scale);cv.height=Math.round(h*scale);const ctx=cv.getContext('2d');ctx.scale(scale,scale);const L=57,R=14,T=12,B=47,c=active,x0=c.min??0,x1=c.max??10,pts=Array.isArray(c.points)?c.points:[],xmax=Math.max(1e-9,x1*1.15),yl=[c.slope*x0+c.intercept,c.slope*x1+c.intercept,...pts.map(p=>p[1]),0],yr=Math.max(...yl)-Math.min(...yl)||1,ymin=Math.min(...yl)-yr*.05,ymax=Math.max(...yl)+yr*.12,X=x=>L+(w-L-R)*x/xmax,Y=y=>h-B-(h-T-B)*(y-ymin)/(ymax-ymin),tick=n=>Number(n.toPrecision(3)).toString();
+ctx.font='11px system-ui';ctx.fillStyle='#5c7180';ctx.textAlign='right';ctx.textBaseline='middle';for(let i=0;i<=5;i++){const v=ymin+(ymax-ymin)*i/5,y=Y(v);ctx.strokeStyle='#e1ebee';ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.fillText(tick(v),L-7,y)}
+ctx.textAlign='center';ctx.textBaseline='top';for(let i=0;i<=5;i++){const v=xmax*i/5;ctx.fillText(tick(v),X(v),h-B+6)}
+ctx.strokeStyle='#a5b9c3';ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,h-B);ctx.lineTo(w-R,h-B);ctx.stroke();ctx.fillStyle='#536c79';ctx.font='12px system-ui';ctx.fillText('氨氮浓度 (mg/L)',(L+w-R)/2,h-15);ctx.save();ctx.translate(13,(T+h-B)/2);ctx.rotate(-Math.PI/2);ctx.textBaseline='middle';ctx.fillText('吸光度 A',0,0);ctx.restore();
+ctx.strokeStyle='#376a9a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(x0),Y(c.slope*x0+c.intercept));ctx.lineTo(X(x1),Y(c.slope*x1+c.intercept));ctx.stroke();ctx.fillStyle='#147d8a';for(const[x,y] of pts){ctx.beginPath();ctx.arc(X(x),Y(y),4,0,Math.PI*2);ctx.fill()}
+}
+window.addEventListener('resize',drawChart);refreshCurves();
+</script>
+</body>
+</html>
+
